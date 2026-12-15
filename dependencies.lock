@@ -1,0 +1,33 @@
+dependencies:
+  espressif/cmake_utilities:
+    component_hash: 351350613ceafba240b761b4ea991e0f231ac7a9f59a9ee901f751bddc0bb18f
+    source:
+      service_url: https://api.components.espressif.com/
+      type: service
+    version: 0.5.3
+  espressif/usb_host_uac:
+    component_hash: ee6aded5deb8f74427331b7d78560c0f995715ced33d6e411b9b1af7662f05b3
+    source:
+      service_url: https://api.components.espressif.com/
+      type: service
+    version: 1.5.1
+  idf:
+    component_hash: null
+    source:
+      type: idf
+    version: 5.4.1
+  m5stack/m5gfx:
+    component_hash: 41da6213540c5ee6428713d2f5f31a56216fe111f84b1595c575c5bf161f8c4e
+    source:
+      service_url: https://api.components.espressif.com/
+      type: service
+    version: 0.3.1
+  m5stack/m5unified:
+    component_hash: 220a495101cb7cebe4ad297f90306b0ad6bbd120d088cd436993d65c45022abb
+    source:
+      service_url: https://api.components.espressif.com/
+      type: service
+    version: 0.3.1
+manifest_hash: cfdf621f078a0d58135bd1bce0dba8f442f8cdbf191864cf3c59f48131e0a5b5
+target: esp32s3
+version: 1.0.0

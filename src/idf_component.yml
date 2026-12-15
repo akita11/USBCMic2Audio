@@ -1,0 +1,4 @@
+dependencies:
+  idf: ">=5.4"
+  espressif/usb_host_uac: "^1.5.1"
+  m5stack/m5unified: ">=0.2.27"

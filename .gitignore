@@ -1,0 +1,8 @@
+.pio/
+.vscode/
+managed_components/
+build/
+sdkconfig
+sdkconfig.atoms3lite
+sdkconfig.old
+.DS_Store
