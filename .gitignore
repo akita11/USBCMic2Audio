@@ -3,6 +3,6 @@
 managed_components/
 build/
 sdkconfig
-sdkconfig.atoms3lite
-sdkconfig.old
+sdkconfig.*
+!sdkconfig.defaults
 .DS_Store

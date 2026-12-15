@@ -1,4 +1,4 @@
-// DJI Mic Mobile Receiver (USB Audio) -> AtomS3Lite (USBホスト) -> I2S -> I2S DAC (UDA1334A / PCM5102A)
+// DJI Mic Mobile Receiver (USB Audio) -> StampS3A (USBホスト) -> I2S -> I2S DAC (UDA1334A)
 #include <inttypes.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -12,10 +12,10 @@
 #include "asrc.h"
 #include "usb_audio.h"
 
-// AtomS3Liteの底面ヘッダ
-#define PIN_BCLK   GPIO_NUM_5
-#define PIN_LRCK   GPIO_NUM_6
-#define PIN_DOUT   GPIO_NUM_7
+// UDA1334Aとの接続
+#define PIN_BCLK   GPIO_NUM_5      // BCLK
+#define PIN_DOUT   GPIO_NUM_7      // DIN
+#define PIN_LRCK   GPIO_NUM_9      // WSEL
 #define FS         48000
 #define BLOCK      48              // 1ms
 #define GAIN       1.0f            // 出力音量 (1.0 = そのまま)

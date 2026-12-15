@@ -1,6 +1,6 @@
-// M5Unifiedはボタン(G41)とRGB LED(G35)を担当。音声は usb_audio.c が直接I2Sへ出す
+// M5Unifiedはボタン(G0)とRGB LED(G21)を担当。音声は usb_audio.c が直接I2Sへ出す
 #include <M5Unified.h>
-#include "driver/uart.h"
+#include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "usb_audio.h"
@@ -8,15 +8,18 @@
 extern "C" void app_main(void)
 {
     auto cfg = M5.config();
-    cfg.fallback_board = m5::board_t::board_M5AtomS3Lite;
+    cfg.fallback_board = m5::board_t::board_M5StampS3;   // S3Aも同じ定義を使う
     cfg.internal_spk = false;          // I2Sは自前で使う
     cfg.internal_mic = false;
     cfg.internal_imu = false;
     cfg.internal_rtc = false;
     cfg.external_display_value = 0;
     M5.begin(cfg);                     // ボード判別でGPIOを触るため、I2S開始より先に呼ぶ
-    // 判別処理でGroveのピン設定が変わった場合に備え、ログ用UARTを割り当て直す
-    uart_set_pin(UART_NUM_0, GPIO_NUM_2, GPIO_NUM_1, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
+    // StampS3AのRGB LEDは、G38をHighにしないと電源が入らない
+    gpio_reset_pin(GPIO_NUM_38);
+    gpio_set_direction(GPIO_NUM_38, GPIO_MODE_OUTPUT);
+    gpio_set_level(GPIO_NUM_38, 1);
+    vTaskDelay(pdMS_TO_TICKS(10));
     M5.Led.setBrightness(24);
 
     usb_audio_start();
