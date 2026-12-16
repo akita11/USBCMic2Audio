@@ -1,43 +1,42 @@
-// M5Unifiedはボタン(G0)とRGB LED(G21)を担当。音声は usb_audio.c が直接I2Sへ出す
-#include <M5Unified.h>
+// XIAO ESP32S3: BOOTボタンでミュート切替、ユーザーLEDで状態表示。音声は usb_audio.c
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "usb_audio.h"
 
+static constexpr gpio_num_t PIN_BUTTON = GPIO_NUM_0;    // B(BOOT)ボタン、押すとLow
+static constexpr gpio_num_t PIN_LED    = GPIO_NUM_21;   // ユーザーLED、Lowで点灯
+
 extern "C" void app_main(void)
 {
-    auto cfg = M5.config();
-    cfg.fallback_board = m5::board_t::board_M5StampS3;   // S3Aも同じ定義を使う
-    cfg.internal_spk = false;          // I2Sは自前で使う
-    cfg.internal_mic = false;
-    cfg.internal_imu = false;
-    cfg.internal_rtc = false;
-    cfg.external_display_value = 0;
-    M5.begin(cfg);                     // ボード判別でGPIOを触るため、I2S開始より先に呼ぶ
-    // StampS3AのRGB LEDは、G38をHighにしないと電源が入らない
-    gpio_reset_pin(GPIO_NUM_38);
-    gpio_set_direction(GPIO_NUM_38, GPIO_MODE_OUTPUT);
-    gpio_set_level(GPIO_NUM_38, 1);
-    vTaskDelay(pdMS_TO_TICKS(10));
-    M5.Led.setBrightness(24);
+    gpio_reset_pin(PIN_BUTTON);
+    gpio_set_direction(PIN_BUTTON, GPIO_MODE_INPUT);
+    gpio_set_pull_mode(PIN_BUTTON, GPIO_PULLUP_ONLY);
+    gpio_reset_pin(PIN_LED);
+    gpio_set_level(PIN_LED, 1);
+    gpio_set_direction(PIN_LED, GPIO_MODE_OUTPUT);
 
     usb_audio_start();
 
-    bool mute = false;
-    uint32_t shown = 0xFFFFFFFF;
-    while (true) {
-        M5.update();
-        if (M5.BtnA.wasPressed()) {
-            mute = !mute;
-            usb_audio_set_mute(mute);
+    bool mute = false, pressed = false;
+    int same = 0;
+    for (uint32_t ms = 0;; ms += 10) {
+        // 30ms続けて同じ値なら確定 (チャタリング除去)
+        const bool now = gpio_get_level(PIN_BUTTON) == 0;
+        same = (now != pressed) ? same + 1 : 0;
+        if (same >= 3) {
+            pressed = now;
+            same = 0;
+            if (pressed) {
+                mute = !mute;
+                usb_audio_set_mute(mute);
+            }
         }
-        // 赤=ミュート 緑=受信中 青=マイク待ち
-        const uint32_t color = mute ? 0xFF0000u : usb_audio_is_streaming() ? 0x00FF00u : 0x0000FFu;
-        if (color != shown) {
-            shown = color;
-            M5.Led.setAllColor((uint8_t)(color >> 16), (uint8_t)(color >> 8), (uint8_t)color);
-        }
+        // 点灯=受信中 / ゆっくり点滅=マイク待ち / 速い点滅=ミュート
+        bool on = true;
+        if (mute)                          on = (ms / 100) % 2 == 0;
+        else if (!usb_audio_is_streaming()) on = (ms / 500) % 2 == 0;
+        gpio_set_level(PIN_LED, on ? 0 : 1);
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
