@@ -1,4 +1,4 @@
-// DJI Mic Mobile Receiver (USB Audio) -> XIAO ESP32S3 (USBホスト) -> I2S -> I2S DAC (UDA1334A)
+// DJI Mic Mobile Receiver (USB Audio) -> ESP32-S3 (USBホスト) -> I2S -> I2S DAC (UDA1334A)
 #include <inttypes.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -10,12 +10,9 @@
 #include "usb/usb_host.h"
 #include "usb/uac_host.h"
 #include "asrc.h"
+#include "board.h"
 #include "usb_audio.h"
 
-// UDA1334A (Adafruit 3678) の WSEL-DIN-BCLK と、XIAO右列の D10-D9-D8 が同じ並びになる割り当て
-#define PIN_LRCK   GPIO_NUM_9      // D10 -> WSEL
-#define PIN_DOUT   GPIO_NUM_8      // D9  -> DIN
-#define PIN_BCLK   GPIO_NUM_7      // D8  -> BCLK
 #define FS         48000
 #define BLOCK      48              // 1ms
 #define GAIN       1.0f            // 出力音量 (1.0 = そのまま)
